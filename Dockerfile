@@ -4,15 +4,14 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1
 WORKDIR /app
 
-COPY backend/requirements.txt /app/requirements.txt
+COPY requirements.txt /app/requirements.txt
 RUN pip install --no-cache-dir --upgrade pip \
     && pip install --no-cache-dir -r /app/requirements.txt
 
-COPY backend /app/backend
-COPY frontend /app/frontend
+COPY . /app
 RUN useradd --create-home --uid 10001 karma \
     && chown -R karma:karma /app
 USER karma
-WORKDIR /app/backend
+WORKDIR /app
 EXPOSE 8080
 CMD ["sh", "-c", "uvicorn main:app --host 0.0.0.0 --port ${PORT:-8080}"]

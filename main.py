@@ -266,5 +266,5 @@ def remove_case(case_id: str, staff: str = Depends(require_staff)):
     return {"deleted": True, "case_id": case_id}
 
 
-FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
+FRONTEND_DIR = Path(__file__).resolve().parent
 app.mount("/", StaticFiles(directory=FRONTEND_DIR, html=True), name="static")

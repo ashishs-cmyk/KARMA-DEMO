@@ -14,7 +14,6 @@ Cloud detector APIs are not used. The staff workflow supports saving the submitt
 ## Run locally
 
 ```bash
-cd backend
 python -m venv .venv
 . .venv/bin/activate        # Windows: .venv\\Scripts\\activate
 pip install -r requirements.txt
@@ -51,7 +50,7 @@ If your assignment specifically requires a Google Apps Script URL, Apps Script c
   ```
 
 - `KARMA_CASE_RETENTION_DAYS` — days to retain case files; defaults to `90`.
-- `KARMA_CASE_DB` — optional absolute path for the SQLite file; defaults to `backend/data/cases.sqlite3`.
+- `KARMA_CASE_DB` — optional absolute path for the SQLite file; defaults to `data/cases.sqlite3`.
 
 Keep the password and encryption key outside the source tree, back up the key separately, and do not share it. Losing the key makes saved images unreadable. The database directory and file are created with owner-only permissions where supported. Public scans continue not to be stored.
 
@@ -67,4 +66,4 @@ The staff page uses one configured HTTP Basic account (not multi-user SSO); prod
 
 ## Evaluate before operational use
 
-Use `backend/evaluate_dataset.py` to measure false alarms and missed edits on a labelled local set. Suggested folders are `real/`, `ai_full/`, and `ai_edited/`; include edited examples after the same WhatsApp/export path customers use. Keep all versions of one source image in the same split, and hold out examples that were not used while changing the detector. The script does not tune thresholds. A handful of samples is not a valid operational evaluation; track both missed manipulations and false alarms before any pilot.
+Use `evaluate_dataset.py` to measure false alarms and missed edits on a labelled local set. Suggested folders are `real/`, `ai_full/`, and `ai_edited/`; include edited examples after the same WhatsApp/export path customers use. Keep all versions of one source image in the same split, and hold out examples that were not used while changing the detector. The script does not tune thresholds. A handful of samples is not a valid operational evaluation; track both missed manipulations and false alarms before any pilot.
