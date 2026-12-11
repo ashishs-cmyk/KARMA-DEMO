@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KARMA — Staff Case Review</title>
+<style>
+:root{color-scheme:dark;--bg:#090a12;--panel:#131522;--panel2:#191c2b;--line:#2a2d40;--text:#f2f4fa;--muted:#9da5bb;--cyan:#38d7e6;--purple:#9e79ff;--red:#ff7979;--yellow:#f7ca68;--green:#67d4aa;--radius:16px;font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 10% 0%,#182036 0%,transparent 42%),var(--bg);color:var(--text)}a{color:var(--cyan);text-decoration:none}a:hover{text-decoration:underline}button,input,textarea,select{font:inherit}button{cursor:pointer}header{border-bottom:1px solid var(--line);background:#090a12e8;position:sticky;top:0;z-index:2;backdrop-filter:blur(12px)}.bar{max-width:1200px;margin:auto;padding:12px 22px;display:flex;justify-content:space-between;align-items:center;gap:18px}.brand{display:flex;align-items:center;gap:10px;font-weight:850;letter-spacing:.13em}.brand img{width:66px;height:36px;object-fit:cover;border-radius:7px}.brand strong{font-size:1rem;background:linear-gradient(110deg,var(--purple),var(--cyan));background-clip:text;color:transparent}.links{display:flex;gap:18px;align-items:center;font-size:.9rem;color:var(--muted)}main{max-width:1200px;margin:0 auto;padding:28px 22px 60px}.eyebrow{font-size:.75rem;text-transform:uppercase;letter-spacing:.16em;color:var(--cyan);font-weight:800}h1{font-size:clamp(1.7rem,4vw,2.5rem);line-height:1.1;margin:6px 0 10px}h2{font-size:1.2rem;margin:0 0 12px}h3{font-size:1rem;margin:0 0 8px}.sub{color:var(--muted);max-width:780px;margin:0 0 20px}.notice{padding:13px 16px;border:1px solid #786037;background:#2a2317;border-radius:12px;color:#f2dba9;margin:18px 0}.status{border:1px solid var(--line);background:#121521;border-radius:12px;padding:12px 15px;margin:18px 0;color:var(--muted)}.status.bad{border-color:#744244;background:#2a191c;color:#ffc1c1}.card{background:linear-gradient(145deg,#171a29,#11131e);border:1px solid var(--line);border-radius:var(--radius);padding:20px;margin:16px 0;box-shadow:0 14px 36px #0003}.grid{display:grid;grid-template-columns:minmax(280px,.8fr) minmax(340px,1.2fr);gap:18px}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{display:flex;flex-direction:column;gap:6px;margin:0 0 12px}.field.full{grid-column:1/-1}label{font-size:.86rem;color:#dce1ef;font-weight:650}input,textarea,select{width:100%;border:1px solid var(--line);background:#0c0e18;color:var(--text);border-radius:10px;padding:10px 11px;outline:0}input:focus,textarea:focus,select:focus{border-color:var(--cyan);box-shadow:0 0 0 2px #38d7e622}textarea{min-height:92px;resize:vertical}.help{color:var(--muted);font-size:.78rem;margin-top:3px}.btn{border:0;border-radius:10px;padding:10px 15px;font-weight:750;background:linear-gradient(110deg,#835ef0,#22becf);color:white}.btn:hover{filter:brightness(1.08)}.btn.secondary{background:#222638;border:1px solid #3a4058;color:var(--text)}.btn.danger{background:#3a2027;border:1px solid #78434b;color:#ffc1c1}.btn:disabled{opacity:.55;cursor:not-allowed}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.hidden{display:none!important}.case-list{display:flex;flex-direction:column;gap:8px;max-height:620px;overflow:auto}.case-item{width:100%;text-align:left;color:var(--text);background:#111420;border:1px solid var(--line);border-radius:11px;padding:12px}.case-item:hover,.case-item.active{border-color:var(--cyan);background:#151d2a}.case-item strong{display:block}.case-meta{font-size:.78rem;color:var(--muted);display:flex;justify-content:space-between;gap:8px;margin-top:3px}.pill{display:inline-block;padding:3px 9px;border:1px solid #3b4056;border-radius:99px;color:#d7dcef;font-size:.75rem}.pill.warn{border-color:#766035;color:#f5d88f}.pill.alert{border-color:#754148;color:#ffb5b5}.pill.ok{border-color:#35644f;color:#a7f0ce}.case-images{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.imagebox{border:1px solid var(--line);border-radius:12px;background:#0b0d16;padding:10px;min-width:0}.imagebox img{width:100%;height:240px;object-fit:contain;background:#080910;border-radius:8px}.imagebox p{font-size:.78rem;color:var(--muted);overflow-wrap:anywhere}.score{font-size:1.5rem;font-weight:850;color:var(--yellow)}.small{font-size:.82rem;color:var(--muted)}.signals{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}.signal{padding:10px;border:1px solid var(--line);border-radius:10px;background:#0e101a}.signal b{display:block;font-size:.86rem}.signal p{font-size:.78rem;color:var(--muted);margin:5px 0 0}.audit{border-left:2px solid #3d4561;padding-left:12px;margin:8px 0;color:var(--muted);font-size:.8rem}.empty{padding:20px;color:var(--muted);text-align:center;border:1px dashed var(--line);border-radius:12px}.msg{margin-top:10px;min-height:1.2em;color:var(--muted);font-size:.88rem}.msg.error{color:#ffaaaa}.msg.good{color:#9ce6c3}.login{max-width:470px}.footer-note{font-size:.78rem;color:var(--muted);margin-top:18px;border-top:1px solid var(--line);padding-top:12px}
+@media(max-width:850px){.grid{grid-template-columns:1fr}.case-list{max-height:310px}.case-images{grid-template-columns:1fr 1fr}.case-images .imagebox:last-child{grid-column:1/-1}}@media(max-width:560px){.bar{padding:10px 14px}.links{gap:10px;font-size:.8rem}.links a:nth-child(2){display:none}main{padding:22px 14px 46px}.formgrid,.case-images,.signals{grid-template-columns:1fr}.card{padding:15px}.imagebox img{height:200px}}
+</style>
+</head>
+<body>
+<header><div class="bar"><a href="/" class="brand" aria-label="KARMA home"><img src="assets/noon-minutes-logo.png" alt="Noon Minutes"><strong>KARMA</strong></a><nav class="links"><a href="/">Public quick scan</a><span>Staff review</span></nav></div></header>
+<main>
+  <div class="eyebrow">Private case workspace</div>
+  <h1>Customer image review</h1>
+  <p class="sub">Create an evidence record for a complaint, compare the submitted photo with an optional original/reference, and record a staff review. KARMA’s image score is only a local heuristic screen—not proof of AI use or fraud.</p>
+  <div class="notice"><b>Important:</b> Never deny a refund or accuse a customer based on KARMA’s score alone. Keep human review, the original files, order context, and a way for the customer to respond.</div>
+  <div id="setupStatus" class="status">Checking secure case-storage setup…</div>
+
+  <section id="loginCard" class="card login hidden">
+    <h2>Staff sign in</h2>
+    <p class="small">Case records require the configured staff account. The password is used only for this page session and is not saved in browser storage.</p>
+    <form id="loginForm">
+      <div class="field"><label for="username">Staff username</label><input id="username" name="username" value="reviewer" autocomplete="username" required></div>
+      <div class="field"><label for="password">Staff password</label><input id="password" name="password" type="password" autocomplete="current-password" required></div>
+      <button class="btn" type="submit">Sign in</button><div id="loginMsg" class="msg"></div>
+    </form>
+  </section>
+
+  <section id="workspace" class="hidden">
+    <div class="row" style="justify-content:space-between;margin:18px 0"><div class="small" id="retentionText"></div><button id="logoutBtn" class="btn secondary" type="button">Sign out</button></div>
+    <div class="grid">
+      <section class="card">
+        <h2>Open a review case</h2>
+        <form id="caseForm">
+          <div class="field"><label for="caseReference">Order / complaint reference (optional)</label><input id="caseReference" name="case_reference" maxlength="200" placeholder="Internal reference only"></div>
+          <div class="field"><label for="complaintSummary">Complaint summary (avoid unnecessary personal data)</label><textarea id="complaintSummary" name="complaint_summary" maxlength="4000" placeholder="What is being claimed? Keep notes factual."></textarea></div>
+          <div class="field"><label for="complaintFile">Customer-submitted image *</label><input id="complaintFile" name="file" type="file" accept="image/*" required><span class="help">Up to 20 MB. This file is stored only in the encrypted staff case store.</span></div>
+          <div class="field"><label for="referenceFile">Optional original / reference image</label><input id="referenceFile" name="reference_file" type="file" accept="image/*"><span class="help">For example, the pre-WhatsApp original. A visual difference alone does not prove AI editing.</span></div>
+          <button id="createBtn" class="btn" type="submit">Analyze and save encrypted case</button><div id="caseFormMsg" class="msg"></div>
+        </form>
+        <p class="footer-note">Files stay on this server and are encrypted at rest. Default retention is shown above. This prototype uses one staff login; use individual accounts, HTTPS, and an approved retention policy before production. Public quick scans are not saved.</p>
+      </section>
+      <section class="card">
+        <div class="row" style="justify-content:space-between"><h2>Case queue</h2><button id="refreshBtn" class="btn secondary" type="button">Refresh</button></div>
+        <div id="caseList" class="case-list"><div class="empty">Sign in to load case records.</div></div>
+      </section>
+    </div>
+    <section id="detailCard" class="card hidden">
+      <div class="row" style="justify-content:space-between;align-items:flex-start"><div><div class="eyebrow">Selected case</div><h2 id="detailTitle">—</h2><div id="detailMeta" class="small"></div></div><button id="closeDetailBtn" class="btn secondary" type="button">Close</button></div>
+      <div id="screeningSummary" class="status"></div>
+      <div class="case-images">
+        <div class="imagebox"><h3>Customer-submitted image</h3><img id="submittedImage" alt="Customer submitted evidence"><p id="submittedMeta"></p></div>
+        <div class="imagebox" id="referenceBox"><h3>Reference / original image</h3><img id="referenceImage" alt="Reference image"><p id="referenceMeta"></p></div>
+        <div class="imagebox hidden" id="diffBox"><h3>Visual difference map</h3><img id="diffImage" alt="Red overlay indicates visible pixel differences"><p>Red overlay marks pixel differences only; it is not an AI-edit mask.</p></div>
+      </div>
+      <div id="signals" class="signals"></div>
+      <div class="formgrid" style="margin-top:18px">
+        <div class="field"><label for="reviewStatus">Staff review status</label><select id="reviewStatus"><option value="pending">Pending human review</option><option value="needs_more_evidence">Need more evidence</option><option value="possible_manipulation">Possible manipulation — escalate</option><option value="no_strong_indicators">No strong indicators found</option></select><span class="help">These are workflow labels only—not a finding of fraud.</span></div>
+        <div class="field"><label for="reviewNotes">Reviewer notes</label><textarea id="reviewNotes" maxlength="4000" placeholder="Record what evidence supports your assessment and what remains uncertain."></textarea></div>
+      </div>
+      <div class="row"><button id="saveReviewBtn" class="btn" type="button">Save review notes</button><button id="deleteCaseBtn" class="btn danger" type="button">Delete case and images</button><div id="detailMsg" class="msg"></div></div>
+      <h3 style="margin-top:22px">Audit events</h3><div id="auditLog"></div>
+    </section>
+  </section>
+</main>
+<script>
+(function(){
+  'use strict';
+  const $=s=>document.querySelector(s);
+  let authHeader='', selectedCaseId='', imageUrls=[];
+  const setup=$('#setupStatus'), loginCard=$('#loginCard'), workspace=$('#workspace');
+  function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+  function setMsg(el,text,kind=''){el.textContent=text;el.className='msg '+kind;}
+  function authHeaders(extra={}){return {...extra,Authorization:authHeader};}
+  async function api(url,opts={}){const r=await fetch(url,{...opts,headers:authHeaders(opts.headers||{})});if(!r.ok){let d={};try{d=await r.json()}catch{};throw new Error(d.detail||('Request failed ('+r.status+')'));}return r.status===204?null:r.json();}
+  async function checkSetup(){try{const r=await fetch('/api/cases/config');const d=await r.json();if(!d.enabled){setup.textContent=d.message+' Do not upload customer evidence until this is configured.';setup.classList.add('bad');return;}setup.textContent='Local encrypted case storage is ready. Automatic retention: '+d.retention_days+' days. Public quick scans are not retained.';setup.classList.remove('bad');$('#retentionText').textContent='Encrypted local storage · expires after '+d.retention_days+' days';loginCard.classList.remove('hidden');}catch(e){setup.textContent='Could not check storage configuration: '+e.message;setup.classList.add('bad');}}
+  function makeAuth(user,pass){const bytes=new TextEncoder().encode(user+':'+pass);let binary='';bytes.forEach(b=>binary+=String.fromCharCode(b));return 'Basic '+btoa(binary);}
+  $('#loginForm').addEventListener('submit',async e=>{e.preventDefault();const msg=$('#loginMsg');const user=$('#username').value.trim(),pass=$('#password').value;authHeader=makeAuth(user,pass);setMsg(msg,'Signing in…');try{await api('/api/auth/check',{method:'POST'});$('#password').value='';loginCard.classList.add('hidden');workspace.classList.remove('hidden');setMsg(msg,'');await loadCases();}catch(err){authHeader='';setMsg(msg,err.message,'error');}});
+  $('#logoutBtn').addEventListener('click',()=>{authHeader='';selectedCaseId='';workspace.classList.add('hidden');loginCard.classList.remove('hidden');$('#caseList').innerHTML='<div class="empty">Signed out.</div>';closeDetail();});
+  $('#refreshBtn').addEventListener('click',loadCases);
+  async function loadCases(){const list=$('#caseList');list.innerHTML='<div class="empty">Loading…</div>';try{const d=await api('/api/cases');if(!d.cases.length){list.innerHTML='<div class="empty">No saved cases yet.</div>';return;}list.innerHTML=d.cases.map(c=>{const cl=c.review_status==='possible_manipulation'?'alert':c.review_status==='no_strong_indicators'?'ok':c.review_status==='pending'?'warn':'';return '<button class="case-item" data-id="'+esc(c.case_id)+'"><strong>'+esc(c.case_reference||c.file_name||'Complaint image')+'</strong><div class="case-meta"><span>'+esc(new Date(c.created_at).toLocaleString())+'</span><span class="pill '+cl+'">'+esc(c.review_status_label)+'</span></div><div class="case-meta"><span>Screen score: '+esc(c.screening_score??'—')+'/100 · not calibrated</span><span>'+esc(c.case_id.slice(0,8))+'</span></div></button>';}).join('');list.querySelectorAll('[data-id]').forEach(b=>b.addEventListener('click',()=>openCase(b.dataset.id)));}catch(e){list.innerHTML='<div class="empty">'+esc(e.message)+'</div>';}}
+  function clearImageUrls(){imageUrls.forEach(u=>URL.revokeObjectURL(u));imageUrls=[];}
+  async function loadImage(caseId,kind,imgEl){try{const r=await fetch('/api/cases/'+encodeURIComponent(caseId)+'/image/'+kind,{headers:authHeaders()});if(!r.ok)throw new Error('not found');const url=URL.createObjectURL(await r.blob());imageUrls.push(url);imgEl.src=url;return true;}catch{imgEl.removeAttribute('src');return false;}}
+  async function loadDiff(caseId,imgEl){try{const r=await fetch('/api/cases/'+encodeURIComponent(caseId)+'/diff',{headers:authHeaders()});if(!r.ok)throw new Error('not found');const url=URL.createObjectURL(await r.blob());imageUrls.push(url);imgEl.src=url;return true;}catch{imgEl.removeAttribute('src');return false;}}
+  async function openCase(id){clearImageUrls();selectedCaseId=id;$('#detailCard').classList.remove('hidden');$('#detailTitle').textContent=id;$('#detailMeta').textContent='Loading case…';$('#signals').innerHTML='';$('#auditLog').innerHTML='';try{const c=await api('/api/cases/'+encodeURIComponent(id));$('#detailTitle').textContent=c.case_reference||'Case '+id.slice(0,8);$('#detailMeta').textContent='Created '+new Date(c.created_at).toLocaleString()+' · expires '+new Date(c.expires_at).toLocaleDateString()+' · '+c.case_id;const an=c.analysis||{};const s=an.screening_score??an.ai_probability??'—';const cmp=an.reference_comparison;let cmpLine='';if(cmp){cmpLine=cmp.comparable?'<div class="small"><b>Reference comparison:</b> mean pixel difference '+esc(cmp.mean_absolute_pixel_difference)+'/255; '+esc(cmp.hotspot_area_pct)+'% high-difference tile area. This identifies visual changes only, not AI authorship.</div>':'<div class="small"><b>Reference comparison:</b> '+esc(cmp.reason||'could not be localized')+'</div>';}$('#screeningSummary').innerHTML='<strong>Heuristic screen only — not proof.</strong> Indicator score: <span class="score">'+esc(s)+'/100</span><div class="small">'+esc(an.verdict||'No result')+'. A real image with a small AI edit, compression, or missing provenance may be missed; this score must not decide the refund.</div><div class="small">'+esc(an.disclaimer||'Local heuristic only; no cloud service used.')+'</div>'+cmpLine;
+      const sub=c.submitted_file||{};$('#submittedMeta').textContent=(sub.name||'image')+' · '+(sub.size_bytes||0)+' bytes · SHA-256 '+(sub.sha256||'');await loadImage(id,'submitted',$('#submittedImage'));
+      const ref=c.reference_file;$('#referenceBox').classList.toggle('hidden',!ref);$('#diffBox').classList.toggle('hidden',!(ref&&cmp&&cmp.comparable));if(ref){$('#referenceMeta').textContent=(ref.name||'reference')+' · '+(ref.size_bytes||0)+' bytes · SHA-256 '+(ref.sha256||'');await loadImage(id,'reference',$('#referenceImage'));if(cmp&&cmp.comparable)await loadDiff(id,$('#diffImage'));}else{$('#referenceImage').removeAttribute('src');$('#diffImage').removeAttribute('src');}
+      $('#reviewStatus').value=c.review_status||'pending';$('#reviewNotes').value=c.review_notes||'';
+      $('#signals').innerHTML=(an.signals||[]).map(x=>'<div class="signal"><b>'+esc(x.name)+' · '+esc(x.score)+'/100</b><p>'+esc((x.findings||[]).join(' '))+'</p></div>').join('');
+      $('#auditLog').innerHTML=(c.audit_log||[]).map(a=>'<div class="audit">'+esc(new Date(a.at).toLocaleString())+' — '+esc(a.action)+' by '+esc(a.actor)+'</div>').join('')||'<div class="small">No audit entries.</div>';
+    }catch(e){$('#detailMeta').textContent=e.message;}}
+  function closeDetail(){clearImageUrls();$('#detailCard').classList.add('hidden');}
+  $('#closeDetailBtn').addEventListener('click',closeDetail);
+  $('#caseForm').addEventListener('submit',async e=>{e.preventDefault();const msg=$('#caseFormMsg'),btn=$('#createBtn');btn.disabled=true;setMsg(msg,'Analyzing locally and encrypting case…');try{const fd=new FormData(e.currentTarget);const d=await api('/api/cases',{method:'POST',body:fd});setMsg(msg,'Case saved: '+d.case.case_id,'good');e.currentTarget.reset();await loadCases();await openCase(d.case.case_id);}catch(err){setMsg(msg,err.message,'error');}finally{btn.disabled=false;}});
+  $('#saveReviewBtn').addEventListener('click',async()=>{if(!selectedCaseId)return;const msg=$('#detailMsg');setMsg(msg,'Saving…');try{await api('/api/cases/'+encodeURIComponent(selectedCaseId),{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({review_status:$('#reviewStatus').value,review_notes:$('#reviewNotes').value})});setMsg(msg,'Review saved.','good');await loadCases();await openCase(selectedCaseId);}catch(e){setMsg(msg,e.message,'error');}});
+  $('#deleteCaseBtn').addEventListener('click',async()=>{if(!selectedCaseId||!confirm('Permanently delete this case and its encrypted images?'))return;try{await api('/api/cases/'+encodeURIComponent(selectedCaseId),{method:'DELETE'});closeDetail();await loadCases();}catch(e){setMsg($('#detailMsg'),e.message,'error');}});
+  checkSetup();
+})();
+</script>
+</body>
+</html>

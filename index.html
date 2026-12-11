@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KARMA — AI-Generated Image Detector</title>
+<meta name="description" content="Detect AI-generated images with forensic analysis: metadata, noise fingerprint, frequency spectrum, file structure and color entropy.">
+<style>
+  :root{
+    --bg:#07070d; --bg2:#0b0b16;
+    --surface:rgba(255,255,255,.035); --surface2:rgba(255,255,255,.06);
+    --border:rgba(255,255,255,.09); --border2:rgba(255,255,255,.16);
+    --text:#f1f5f9; --muted:#94a3b8; --muted2:#64748b;
+    --violet:#8b5cf6; --cyan:#06b6d4;
+    --grad:linear-gradient(135deg,#8b5cf6 0%,#06b6d4 100%);
+    --success:#34d399; --warning:#fbbf24; --danger:#f87171;
+    --radius:18px;
+    --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--text);font-family:var(--font);line-height:1.6;overflow-x:hidden}
+  ::selection{background:rgba(139,92,246,.4)}
+  a{color:inherit;text-decoration:none}
+  button{font-family:inherit;cursor:pointer}
+
+  /* ---------- background ---------- */
+  .bg-orbs{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+  .orb{position:absolute;border-radius:50%;filter:blur(110px);opacity:.5}
+  .orb1{width:560px;height:560px;background:radial-gradient(circle,#4c1d95,transparent 70%);top:-180px;left:-120px}
+  .orb2{width:520px;height:520px;background:radial-gradient(circle,#155e75,transparent 70%);top:30%;right:-200px}
+  .orb3{width:420px;height:420px;background:radial-gradient(circle,#312e81,transparent 70%);bottom:-160px;left:30%}
+  .grid-overlay{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);background-size:56px 56px;mask-image:radial-gradient(ellipse 80% 60% at 50% 0%,#000 30%,transparent 75%)}
+
+  .wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+  /* ---------- nav ---------- */
+  nav{position:sticky;top:0;z-index:50;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);background:rgba(7,7,13,.72);border-bottom:1px solid var(--border)}
+  .nav-inner{display:flex;align-items:center;justify-content:space-between;height:64px}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.15rem;letter-spacing:-.02em}
+  .brand-logo{height:40px;width:auto;border-radius:9px;display:block;box-shadow:0 4px 16px rgba(0,0,0,.35)}
+  .brand-name{font-size:1.08rem;font-weight:850;letter-spacing:.12em;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .logo-mark{width:34px;height:34px;border-radius:10px;background:var(--grad);display:grid;place-items:center;box-shadow:0 4px 18px rgba(139,92,246,.45)}
+  .logo-mark svg{width:20px;height:20px}
+  .logo span em{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .nav-links{display:flex;gap:28px;align-items:center}
+  .nav-links a{color:var(--muted);font-size:.92rem;font-weight:500;transition:color .2s}
+  .nav-links a:hover{color:var(--text)}
+  .btn{display:inline-flex;align-items:center;gap:8px;border:none;border-radius:12px;padding:11px 20px;font-size:.92rem;font-weight:600;transition:transform .15s,box-shadow .2s,background .2s}
+  .btn:active{transform:scale(.97)}
+  .btn-primary{background:var(--grad);color:#fff;box-shadow:0 6px 22px rgba(99,102,241,.35)}
+  .btn-primary:hover{box-shadow:0 8px 28px rgba(99,102,241,.5);transform:translateY(-1px)}
+  .btn-ghost{background:var(--surface);color:var(--text);border:1px solid var(--border2)}
+  .btn-ghost:hover{background:var(--surface2)}
+  .btn-sm{padding:8px 16px;font-size:.85rem;border-radius:10px}
+  .btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+
+  /* ---------- hero ---------- */
+  .hero{padding:84px 0 48px;text-align:center}
+  .badge{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;border:1px solid var(--border2);background:var(--surface);font-size:.8rem;color:var(--muted);font-weight:500}
+  .badge .dot{width:7px;height:7px;border-radius:50%;background:var(--success);box-shadow:0 0 10px var(--success);animation:pulse 2s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+  .hero h1{font-size:clamp(2.4rem,6vw,4rem);font-weight:800;letter-spacing:-.03em;line-height:1.08;margin:22px 0 18px}
+  .hero h1 .grad{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero p{color:var(--muted);font-size:1.12rem;max-width:640px;margin:0 auto}
+  .hero-cta{display:flex;gap:14px;justify-content:center;margin-top:32px;flex-wrap:wrap}
+  .hero-stats{display:flex;gap:36px;justify-content:center;margin-top:48px;flex-wrap:wrap}
+  .stat{text-align:center}
+  .stat b{display:block;font-size:1.5rem;font-weight:800;letter-spacing:-.02em}
+  .stat span{font-size:.82rem;color:var(--muted2)}
+
+  /* ---------- detector ---------- */
+  .detector{padding:24px 0 72px}
+  .detector-card{background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.02));border:1px solid var(--border);border-radius:24px;padding:28px;box-shadow:0 30px 80px rgba(0,0,0,.45)}
+  .detector-grid{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+  @media(max-width:860px){.detector-grid{grid-template-columns:1fr}}
+
+  .dropzone{border:2px dashed var(--border2);border-radius:var(--radius);min-height:340px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:28px;text-align:center;transition:border-color .2s,background .2s;cursor:pointer;position:relative;overflow:hidden}
+  .dropzone:hover,.dropzone.drag{border-color:var(--violet);background:rgba(139,92,246,.06)}
+  .dropzone .icon{width:64px;height:64px;border-radius:18px;background:var(--surface2);display:grid;place-items:center}
+  .dropzone .icon svg{width:30px;height:30px;stroke:var(--muted)}
+  .dropzone h3{font-size:1.1rem;font-weight:700}
+  .dropzone p{color:var(--muted);font-size:.9rem;max-width:300px}
+  .dropzone .formats{font-family:var(--mono);font-size:.72rem;color:var(--muted2);border:1px solid var(--border);padding:4px 10px;border-radius:8px}
+  .preview-wrap{display:none;position:relative;border-radius:var(--radius);overflow:hidden;border:1px solid var(--border);min-height:340px;background:#000}
+  .preview-wrap.active{display:block}
+  .preview-wrap img{width:100%;height:100%;max-height:460px;object-fit:contain;display:block}
+  .preview-meta{position:absolute;left:0;right:0;bottom:0;padding:12px 16px;background:linear-gradient(transparent,rgba(0,0,0,.85));display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .preview-meta .fname{font-size:.85rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .preview-meta .fsize{font-size:.78rem;color:var(--muted);font-family:var(--mono);white-space:nowrap}
+  .change-btn{position:absolute;top:12px;right:12px;background:rgba(0,0,0,.6);border:1px solid var(--border2);color:#fff;border-radius:10px;padding:7px 12px;font-size:.8rem;font-weight:600;backdrop-filter:blur(6px)}
+  .change-btn:hover{background:rgba(0,0,0,.8)}
+
+  .samples{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;align-items:center}
+  .samples span{font-size:.82rem;color:var(--muted2)}
+  .sample-btn{background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:10px;padding:7px 13px;font-size:.82rem;font-weight:500;transition:all .2s}
+  .sample-btn:hover{border-color:var(--violet);background:rgba(139,92,246,.1)}
+
+  .compare-inputs{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .compare-input{border:1px solid var(--border);background:var(--surface);border-radius:14px;padding:18px}
+  .compare-input label{display:block;font-weight:700;margin-bottom:8px}
+  .compare-input input{width:100%;color:var(--muted);font-size:.86rem}
+  .compare-input p{font-size:.78rem;color:var(--muted2);margin-top:8px}
+  .compare-result{display:none;margin-top:22px}
+  .compare-result.active{display:block}
+  .compare-summary{padding:14px 16px;border:1px solid var(--border2);border-radius:12px;background:var(--surface);color:var(--muted);font-size:.88rem;margin-bottom:16px}
+  .compare-summary strong{color:var(--text)}
+  .compare-images{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .compare-images figure{margin:0;border:1px solid var(--border);border-radius:12px;padding:10px;background:var(--surface)}
+  .compare-images img{width:100%;height:250px;object-fit:contain;background:#05060a;border-radius:8px;display:block}
+  .compare-images figcaption{font-size:.78rem;color:var(--muted);margin-top:8px;text-align:center}
+  @media(max-width:860px){.compare-images{grid-template-columns:1fr 1fr}.compare-images figure:last-child{grid-column:1/-1}}
+  @media(max-width:560px){.compare-inputs,.compare-images{grid-template-columns:1fr}.compare-images figure:last-child{grid-column:auto}.compare-images img{height:220px}}
+
+  .analyze-btn{width:100%;justify-content:center;padding:15px;font-size:1rem;margin-top:18px;border-radius:14px}
+
+  /* results panel */
+  .results{min-height:340px;display:flex;flex-direction:column}
+  .results-empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;border:1px dashed var(--border);border-radius:var(--radius);padding:28px;text-align:center;color:var(--muted)}
+  .results-empty svg{width:44px;height:44px;stroke:var(--muted2)}
+  .results-empty h3{color:var(--text);font-size:1.05rem}
+  .results-empty p{font-size:.88rem;max-width:320px}
+
+  .progress-box{display:none;flex:1;flex-direction:column;justify-content:center;gap:8px;padding:10px 4px}
+  .progress-box.active{display:flex}
+  .p-step{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:12px;border:1px solid var(--border);background:var(--surface);color:var(--muted2);font-size:.9rem;transition:all .3s}
+  .p-step .p-icon{width:22px;height:22px;border-radius:50%;border:2px solid var(--border2);display:grid;place-items:center;flex-shrink:0;font-size:.7rem}
+  .p-step.running{color:var(--text);border-color:rgba(139,92,246,.5)}
+  .p-step.running .p-icon{border-color:var(--violet);border-top-color:transparent;animation:spin .7s linear infinite}
+  .p-step.done{color:var(--muted);border-color:rgba(52,211,153,.35)}
+  .p-step.done .p-icon{border-color:var(--success);background:rgba(52,211,153,.15);color:var(--success);animation:none}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  .result-body{display:none}
+  .result-body.active{display:block;animation:fadeUp .5s ease}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+  .gauge-wrap{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+  .gauge-box{position:relative;width:210px;flex-shrink:0}
+  .gauge-box svg{width:210px;height:130px}
+  .gauge-num{position:absolute;left:0;right:0;bottom:6px;text-align:center}
+  .gauge-num b{font-size:2.1rem;font-weight:800;letter-spacing:-.03em;line-height:1}
+  .gauge-num span{display:block;font-size:.72rem;color:var(--muted2);text-transform:uppercase;letter-spacing:.12em;margin-top:2px}
+  .verdict-box{flex:1;min-width:200px}
+  .verdict-badge{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:999px;font-weight:700;font-size:.95rem;border:1px solid}
+  .verdict-badge.danger{color:var(--danger);border-color:rgba(248,113,113,.4);background:rgba(248,113,113,.1)}
+  .verdict-badge.warning{color:var(--warning);border-color:rgba(251,191,36,.4);background:rgba(251,191,36,.1)}
+  .verdict-badge.success{color:var(--success);border-color:rgba(52,211,153,.4);background:rgba(52,211,153,.1)}
+  .verdict-box p{color:var(--muted);font-size:.9rem;margin-top:12px}
+  .conf-line{margin-top:10px;font-size:.85rem;color:var(--muted2)}
+  .conf-line b{color:var(--text)}
+  .result-actions{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+
+  .signals{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:24px}
+  @media(max-width:560px){.signals{grid-template-columns:1fr}}
+  .signal{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px}
+  .signal-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+  .signal-head h4{font-size:.92rem;font-weight:700}
+  .signal-score{font-family:var(--mono);font-size:.85rem;font-weight:700}
+  .signal .blurb{font-size:.76rem;color:var(--muted2);margin-top:2px}
+  .bar{height:7px;border-radius:99px;background:rgba(255,255,255,.08);margin-top:12px;overflow:hidden}
+  .bar-fill{height:100%;width:0;border-radius:99px;transition:width 1s cubic-bezier(.22,1,.36,1)}
+  .signal ul{list-style:none;margin-top:12px;display:flex;flex-direction:column;gap:6px}
+  .signal li{font-size:.8rem;color:var(--muted);padding-left:16px;position:relative}
+  .signal li::before{content:"";position:absolute;left:0;top:8px;width:6px;height:6px;border-radius:50%;background:var(--muted2)}
+
+  .meta-table{width:100%;border-collapse:collapse;margin-top:24px;font-size:.86rem}
+  .meta-table th,.meta-table td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--border)}
+  .meta-table th{color:var(--muted2);font-weight:600;font-size:.78rem;text-transform:uppercase;letter-spacing:.08em}
+  .meta-table td{font-family:var(--mono);font-size:.82rem;color:var(--muted)}
+  .meta-table td:first-child{color:var(--text);font-family:var(--font);font-weight:500}
+  .disclaimer{margin-top:16px;font-size:.78rem;color:var(--muted2);border:1px solid var(--border);border-radius:10px;padding:10px 14px;background:var(--surface)}
+
+  .error-box{display:none;margin-top:14px;padding:12px 16px;border-radius:12px;border:1px solid rgba(248,113,113,.4);background:rgba(248,113,113,.08);color:var(--danger);font-size:.88rem}
+  .error-box.active{display:block}
+
+  /* history */
+  .history{margin-top:28px;display:none}
+  .history.active{display:block}
+  .history-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+  .history-head h3{font-size:1rem;font-weight:700}
+  .history-list{display:flex;flex-direction:column;gap:8px}
+  .history-item{display:flex;align-items:center;gap:14px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:10px 14px}
+  .history-item img{width:44px;height:44px;border-radius:8px;object-fit:cover;flex-shrink:0}
+  .history-item .h-info{flex:1;min-width:0}
+  .history-item .h-name{font-size:.88rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .history-item .h-date{font-size:.76rem;color:var(--muted2)}
+  .history-item .h-score{font-family:var(--mono);font-weight:700;font-size:.9rem}
+  .history-item .h-verdict{font-size:.76rem;padding:3px 10px;border-radius:99px;border:1px solid}
+
+  /* ---------- sections ---------- */
+  section.block{padding:72px 0}
+  .section-head{text-align:center;max-width:640px;margin:0 auto 44px}
+  .section-head h2{font-size:clamp(1.7rem,4vw,2.4rem);font-weight:800;letter-spacing:-.02em;margin-bottom:12px}
+  .section-head p{color:var(--muted)}
+  .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+  @media(max-width:900px){.steps{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:520px){.steps{grid-template-columns:1fr}}
+  .step{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:24px}
+  .step-num{width:38px;height:38px;border-radius:12px;background:var(--grad);display:grid;place-items:center;font-weight:800;font-size:.95rem;margin-bottom:16px}
+  .step h3{font-size:1.02rem;margin-bottom:8px}
+  .step p{color:var(--muted);font-size:.88rem}
+  .features{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  @media(max-width:900px){.features{grid-template-columns:1fr}}
+  .feature{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:26px}
+  .feature .f-icon{width:46px;height:46px;border-radius:14px;background:rgba(139,92,246,.12);border:1px solid rgba(139,92,246,.3);display:grid;place-items:center;margin-bottom:16px}
+  .feature .f-icon svg{width:22px;height:22px;stroke:var(--violet)}
+  .feature h3{font-size:1.02rem;margin-bottom:8px}
+  .feature p{color:var(--muted);font-size:.88rem}
+  .feature code{font-family:var(--mono);font-size:.8rem;background:rgba(255,255,255,.07);padding:2px 7px;border-radius:6px;color:var(--cyan)}
+
+  /* faq */
+  .faq-item{border:1px solid var(--border);border-radius:14px;background:var(--surface);margin-bottom:12px;overflow:hidden}
+  .faq-q{width:100%;background:none;border:none;color:var(--text);text-align:left;padding:18px 22px;font-size:.98rem;font-weight:600;display:flex;justify-content:space-between;align-items:center;gap:14px}
+  .faq-q .chev{transition:transform .3s;color:var(--muted);flex-shrink:0}
+  .faq-item.open .chev{transform:rotate(180deg)}
+  .faq-a{max-height:0;overflow:hidden;transition:max-height .35s ease}
+  .faq-a p{padding:0 22px 20px;color:var(--muted);font-size:.9rem}
+
+  footer{border-top:1px solid var(--border);padding:36px 0 44px;color:var(--muted2);font-size:.85rem}
+  .footer-inner{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:center}
+
+  .toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,80px);background:#1e1e2e;border:1px solid var(--border2);color:var(--text);padding:12px 20px;border-radius:12px;font-size:.88rem;z-index:100;transition:transform .35s ease;box-shadow:0 12px 40px rgba(0,0,0,.5)}
+  .toast.show{transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+
+<div class="bg-orbs">
+  <div class="orb orb1"></div><div class="orb orb2"></div><div class="orb orb3"></div>
+  <div class="grid-overlay"></div>
+</div>
+
+<nav>
+  <div class="wrap nav-inner">
+    <a class="logo" href="#" aria-label="KARMA home">
+      <img class="brand-logo" src="assets/noon-minutes-logo.png" alt="Noon Minutes logo">
+      <span class="brand-name">KARMA</span>
+    </a>
+    <div class="nav-links">
+      <a href="#detector">Detector</a>
+      <a href="#compare">Compare images</a>
+      <a href="#how">How it works</a>
+      <a href="#faq">FAQ</a>
+      <a href="/review.html">Staff review</a>
+      <a href="#detector" class="btn btn-primary btn-sm">Scan an image</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <span class="badge"><span class="dot"></span>Forensic AI image detection</span>
+    <h1>Is it real,<br>or <span class="grad">AI-generated?</span></h1>
+    <p>KARMA checks local file and pixel signals for possible AI-generation or editing clues. It provides an uncalibrated screening indicator to support a human review — not proof that an image is AI-made or authentic.</p>
+    <div class="hero-cta">
+      <a href="#detector" class="btn btn-primary">Start scanning →</a>
+      <a href="#how" class="btn btn-ghost">How it works</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat"><b>5</b><span>signal families</span></div>
+      <div class="stat"><b>20 MB</b><span>max file size</span></div>
+      <div class="stat"><b>In-memory</b><span>public scan processing</span></div>
+      <div class="stat"><b>Encrypted</b><span>staff case records</span></div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- ============ DETECTOR ============ -->
+  <section class="detector" id="detector">
+    <div class="wrap">
+      <div class="detector-card">
+        <div class="detector-grid">
+
+          <!-- left: upload -->
+          <div>
+            <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="Upload an image">
+              <div class="icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              </div>
+              <h3>Drop an image here</h3>
+              <p>or click to browse. Public scans are not retained on the server; this browser keeps only a small result history. Use Staff review for encrypted case records.</p>
+              <span class="formats">JPG · PNG · WEBP · GIF · BMP · TIFF</span>
+            </div>
+
+            <div class="preview-wrap" id="previewWrap">
+              <img id="previewImg" alt="Uploaded image preview">
+              <button class="change-btn" id="changeBtn" type="button">Change image</button>
+              <div class="preview-meta">
+                <span class="fname" id="fileName">—</span>
+                <span class="fsize" id="fileSize">—</span>
+              </div>
+            </div>
+
+            <div class="samples">
+              <span>Try a sample:</span>
+              <button class="sample-btn" data-sample="samples/ai-portrait.jpg" type="button">AI portrait</button>
+              <button class="sample-btn" data-sample="samples/ai-landscape.jpg" type="button">AI landscape</button>
+              <button class="sample-btn" data-sample="samples/real-portrait.jpg" type="button">Real photo</button>
+              <button class="sample-btn" data-sample="samples/real-landscape.jpg" type="button">Real landscape</button>
+            </div>
+
+            <button class="btn btn-primary analyze-btn" id="analyzeBtn" type="button" disabled>Analyze image</button>
+            <div class="error-box" id="errorBox"></div>
+          </div>
+
+          <!-- right: results -->
+          <div class="results">
+            <div class="results-empty" id="resultsEmpty">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg>
+              <h3>No analysis yet</h3>
+              <p>Upload an image to view the heuristic screening score and its signals. The score is not a calibrated probability or proof.</p>
+            </div>
+
+            <div class="progress-box" id="progressBox">
+              <div class="p-step" data-step="0"><span class="p-icon"></span>Reading file &amp; metadata</div>
+              <div class="p-step" data-step="1"><span class="p-icon"></span>Scanning provenance markers</div>
+              <div class="p-step" data-step="2"><span class="p-icon"></span>Analyzing noise fingerprint</div>
+              <div class="p-step" data-step="3"><span class="p-icon"></span>Computing frequency spectrum</div>
+              <div class="p-step" data-step="4"><span class="p-icon"></span>Scoring signals &amp; verdict</div>
+            </div>
+
+            <div class="result-body" id="resultBody">
+              <div class="gauge-wrap">
+                <div class="gauge-box">
+                  <svg viewBox="0 0 210 130">
+                    <defs>
+                      <linearGradient id="gaugeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stop-color="#34d399"/>
+                        <stop offset="50%" stop-color="#fbbf24"/>
+                        <stop offset="100%" stop-color="#f87171"/>
+                      </linearGradient>
+                    </defs>
+                    <path d="M 20 115 A 85 85 0 0 1 190 115" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="14" stroke-linecap="round"/>
+                    <path id="gaugeArc" d="M 20 115 A 85 85 0 0 1 190 115" fill="none" stroke="url(#gaugeGrad)" stroke-width="14" stroke-linecap="round" stroke-dasharray="267" stroke-dashoffset="267"/>
+                  </svg>
+                  <div class="gauge-num"><b id="gaugeNum">0%</b><span>heuristic indicator score</span></div>
+                </div>
+                <div class="verdict-box">
+                  <span class="verdict-badge success" id="verdictBadge">—</span>
+                  <p id="verdictText">—</p>
+                  <div class="conf-line">Not calibrated; never use this score as proof.</div>
+                  <div class="result-actions">
+                    <button class="btn btn-ghost btn-sm" id="downloadBtn" type="button">Download report (JSON)</button>
+                    <button class="btn btn-ghost btn-sm" id="resetBtn" type="button">Scan another</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="signals" id="signalGrid"></div>
+
+              <table class="meta-table" id="metaTable">
+                <thead><tr><th>File</th><th>Details</th></tr></thead>
+                <tbody></tbody>
+              </table>
+
+              <div class="disclaimer" id="disclaimer"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- history -->
+        <div class="history" id="historyBox">
+          <div class="history-head">
+            <h3>Recent results (this browser)</h3>
+            <button class="btn btn-ghost btn-sm" id="clearHistoryBtn" type="button">Clear</button>
+          </div>
+          <div class="history-list" id="historyList"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PAIRWISE IMAGE COMPARISON ============ -->
+  <section class="block" id="compare">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Compare an original with a submitted image</h2>
+        <p>If you have both versions, KARMA can highlight visible pixel differences. This works better for a local edit than trying to infer the source from one whole-image score.</p>
+      </div>
+      <div class="detector-card">
+        <form id="compareForm">
+          <div class="compare-inputs">
+            <div class="compare-input">
+              <label for="compareReference">Reference / original image</label>
+              <input id="compareReference" type="file" accept="image/*" required>
+              <p>Use an original file when available. Resizing, lighting, camera movement, or compression can also create differences.</p>
+            </div>
+            <div class="compare-input">
+              <label for="compareCandidate">Submitted / edited image</label>
+              <input id="compareCandidate" type="file" accept="image/*" required>
+              <p>For example, the copy received through WhatsApp or another messaging app.</p>
+            </div>
+          </div>
+          <button class="btn btn-primary analyze-btn" id="compareBtn" type="submit">Compare images (in memory)</button>
+        </form>
+        <div class="error-box" id="compareError"></div>
+        <div class="compare-result" id="compareResult">
+          <div class="compare-summary" id="compareSummary"></div>
+          <div class="compare-images">
+            <figure><img id="compareRefPreview" alt="Reference image"><figcaption>Reference</figcaption></figure>
+            <figure><img id="compareCandidatePreview" alt="Submitted image"><figcaption>Submitted image</figcaption></figure>
+            <figure><img id="compareDiffPreview" alt="Difference map with red overlay"><figcaption id="compareDiffCaption">Difference map — red indicates visual change, not AI authorship</figcaption></figure>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ HOW IT WORKS ============ -->
+  <section class="block" id="how">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>How KARMA works</h2>
+        <p>Five heuristic signal families are weighted into an indicator score from 0–100. It is not statistically calibrated and can miss partial edits or images stripped of metadata.</p>
+      </div>
+      <div class="steps">
+        <div class="step"><div class="step-num">1</div><h3>Upload</h3><p>Drag &amp; drop any JPG, PNG, WebP, GIF, BMP or TIFF up to 20 MB. The file is processed in memory — nothing is written to disk.</p></div>
+        <div class="step"><div class="step-num">2</div><h3>Forensic scan</h3><p>The engine inspects EXIF/XMP/PNG chunks and C2PA manifests, measures the noise fingerprint, and computes the FFT frequency spectrum.</p></div>
+        <div class="step"><div class="step-num">3</div><h3>Weighted scoring</h3><p>Metadata carries the most weight (35%), followed by noise and frequency (20% each), file structure (15%) and color entropy (10%).</p></div>
+        <div class="step"><div class="step-num">4</div><h3>Review indicators</h3><p>KARMA shows possible indicators and their reasons. A staff member must review the original file, reference images, and complaint context before any decision.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FEATURES ============ -->
+  <section class="block" style="padding-top:0">
+    <div class="wrap">
+      <div class="features">
+        <div class="feature">
+          <div class="f-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
+          <h3>Privacy-aware</h3><p>Public quick scans are processed in memory and not saved. Staff case files are encrypted locally when secure case storage is configured.</p>
+        </div>
+        <div class="feature">
+          <div class="f-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+          <h3>Fast &amp; free</h3><p>Most images are scored in under two seconds. No account, no credits, no paywall — just scan.</p>
+        </div>
+        <div class="feature">
+          <div class="f-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></div>
+          <h3>API ready</h3><p>Integrate it yourself: <code>POST /api/analyze</code> with a multipart <code>file</code> field returns the full JSON report.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FAQ ============ -->
+  <section class="block" id="faq" style="padding-top:0">
+    <div class="wrap" style="max-width:820px">
+      <div class="section-head">
+        <h2>Frequently asked questions</h2>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" type="button">How accurate is KARMA?<span class="chev">▾</span></button>
+        <div class="faq-a"><p>KARMA currently uses local forensic heuristics, not a trained universal detector. Its score is not a calibrated probability. It can miss small AI edits on a real photo, and messaging apps can remove metadata or alter pixels. Use it only to triage a case; it is not proof of AI use or fraud and must not decide a refund by itself.</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" type="button">Which image formats are supported?<span class="chev">▾</span></button>
+        <div class="faq-a"><p>JPG, PNG, WebP, GIF, BMP and TIFF up to 20 MB. PNG files from Stable Diffusion-family tools are especially easy to identify because they embed generation parameters.</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" type="button">Are my images uploaded or stored?<span class="chev">▾</span></button>
+        <div class="faq-a"><p>Public quick scans are processed in memory and not retained on the server. This browser stores only a generic result history (score and date), not the image or original filename; clear it at any time. The separate Staff review workspace stores encrypted case files locally after authentication and encryption are configured.</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" type="button">Can AI images fool the detector?<span class="chev">▾</span></button>
+        <div class="faq-a"><p>Yes. Re-encoding, screenshots, WhatsApp compression, or a small inpainted region can hide or weaken these heuristic signals. KARMA may return inconclusive or miss the edit. Keep the original and use human review; no result here proves fraud.</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" type="button">Can I use this in my own app?<span class="chev">▾</span></button>
+        <div class="faq-a"><p>Yes — <code>POST /api/analyze</code> accepts a multipart <code>file</code> and returns an uncalibrated screening score, verdict and findings. It does not store the public scan. Staff case endpoints require configured authentication and local encryption.</p></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap footer-inner">
+    <span>KARMA — local image-screening and staff case-review prototype.</span>
+    <span>Heuristic tool — not a definitive determination.</span>
+  </div>
+</footer>
+
+<div class="toast" id="toast"></div>
+<input type="file" id="fileInput" accept="image/*" hidden>
+
+<script>
+(function(){
+  "use strict";
+  const $ = (s) => document.querySelector(s);
+  const dropzone = $("#dropzone"), fileInput = $("#fileInput"),
+        previewWrap = $("#previewWrap"), previewImg = $("#previewImg"),
+        fileName = $("#fileName"), fileSize = $("#fileSize"),
+        analyzeBtn = $("#analyzeBtn"), errorBox = $("#errorBox"),
+        resultsEmpty = $("#resultsEmpty"), progressBox = $("#progressBox"),
+        resultBody = $("#resultBody"), gaugeArc = $("#gaugeArc"),
+        gaugeNum = $("#gaugeNum"), verdictBadge = $("#verdictBadge"),
+        verdictText = $("#verdictText"),
+        signalGrid = $("#signalGrid"), metaTable = $("#metaTable"),
+        disclaimer = $("#disclaimer"), historyBox = $("#historyBox"),
+        historyList = $("#historyList"), toast = $("#toast");
+
+  let currentFile = null, currentResult = null, objectURL = null;
+  const MAX_BYTES = 20 * 1024 * 1024;
+  const ARC_LEN = 267;
+
+  /* ---------- toast ---------- */
+  let toastTimer;
+  function showToast(msg){
+    toast.textContent = msg;
+    toast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove("show"), 2600);
+  }
+
+  /* ---------- file handling ---------- */
+  function fmtSize(b){
+    if (b < 1024) return b + " B";
+    if (b < 1024*1024) return (b/1024).toFixed(1) + " KB";
+    return (b/1024/1024).toFixed(2) + " MB";
+  }
+
+  function setFile(file){
+    errorBox.classList.remove("active");
+    if (!file) return;
+    if (!file.type.startsWith("image/")){
+      showError("That file is not an image. Please choose JPG, PNG, WebP, GIF, BMP or TIFF.");
+      return;
+    }
+    if (file.size > MAX_BYTES){
+      showError("File is larger than 20 MB. Please compress it and try again.");
+      return;
+    }
+    currentFile = file;
+    if (objectURL) URL.revokeObjectURL(objectURL);
+    objectURL = URL.createObjectURL(file);
+    previewImg.src = objectURL;
+    fileName.textContent = file.name;
+    fileSize.textContent = fmtSize(file.size);
+    dropzone.style.display = "none";
+    previewWrap.classList.add("active");
+    analyzeBtn.disabled = false;
+    resetResults();
+  }
+
+  function showError(msg){
+    errorBox.textContent = msg;
+    errorBox.classList.add("active");
+  }
+
+  dropzone.addEventListener("click", () => fileInput.click());
+  dropzone.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fileInput.click(); }});
+  fileInput.addEventListener("change", () => setFile(fileInput.files[0]));
+  $("#changeBtn").addEventListener("click", () => {
+    currentFile = null; fileInput.value = "";
+    previewWrap.classList.remove("active");
+    dropzone.style.display = "flex";
+    analyzeBtn.disabled = true;
+    resetResults();
+  });
+
+  ["dragenter","dragover"].forEach(ev => dropzone.addEventListener(ev, (e) => { e.preventDefault(); dropzone.classList.add("drag"); }));
+  ["dragleave","drop"].forEach(ev => dropzone.addEventListener(ev, (e) => { e.preventDefault(); dropzone.classList.remove("drag"); }));
+  dropzone.addEventListener("drop", (e) => setFile(e.dataTransfer.files[0]));
+  document.addEventListener("dragover", (e) => e.preventDefault());
+  document.addEventListener("drop", (e) => e.preventDefault());
+
+  /* ---------- samples ---------- */
+  document.querySelectorAll(".sample-btn").forEach(btn => {
+    btn.addEventListener("click", async () => {
+      try {
+        const res = await fetch(btn.dataset.sample);
+        if (!res.ok) throw new Error("not found");
+        const blob = await res.blob();
+        const name = btn.dataset.sample.split("/").pop();
+        setFile(new File([blob], name, { type: blob.type || "image/jpeg" }));
+        showToast("Sample loaded — hit Analyze");
+      } catch (e) {
+        showError("Could not load the sample image.");
+      }
+    });
+  });
+
+  /* ---------- analysis ---------- */
+  function resetResults(){
+    currentResult = null;
+    resultsEmpty.style.display = "flex";
+    progressBox.classList.remove("active");
+    resultBody.classList.remove("active");
+  }
+
+  function setStep(idx){
+    document.querySelectorAll(".p-step").forEach((el, i) => {
+      el.classList.toggle("done", i < idx);
+      el.classList.toggle("running", i === idx);
+      const icon = el.querySelector(".p-icon");
+      icon.textContent = i < idx ? "✓" : "";
+    });
+  }
+
+  analyzeBtn.addEventListener("click", async () => {
+    if (!currentFile) return;
+    errorBox.classList.remove("active");
+    analyzeBtn.disabled = true;
+    analyzeBtn.textContent = "Analyzing…";
+    resultsEmpty.style.display = "none";
+    resultBody.classList.remove("active");
+    progressBox.classList.add("active");
+    setStep(0);
+
+    const stepTimer = setInterval(() => {
+      const running = document.querySelector(".p-step.running");
+      if (running) setStep(parseInt(running.dataset.step, 10) + 1);
+    }, 650);
+
+    try {
+      const fd = new FormData();
+      fd.append("file", currentFile);
+      const res = await fetch("/api/analyze", { method: "POST", body: fd });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.detail || "Analysis failed");
+      currentResult = data;
+      clearInterval(stepTimer);
+      setStep(5);
+      await new Promise(r => setTimeout(r, 350));
+      progressBox.classList.remove("active");
+      renderResults(data);
+      saveHistory(data);
+    } catch (err) {
+      clearInterval(stepTimer);
+      progressBox.classList.remove("active");
+      resultsEmpty.style.display = "flex";
+      showError(err.message || "Something went wrong. Please try again.");
+    } finally {
+      analyzeBtn.disabled = false;
+      analyzeBtn.textContent = "Analyze image";
+    }
+  });
+
+  function scoreColor(s){
+    if (s >= 57) return "var(--danger)";
+    if (s > 43) return "var(--warning)";
+    return "var(--success)";
+  }
+
+  function renderResults(data){
+    resultBody.classList.add("active");
+
+    // gauge
+    const score = data.screening_score ?? data.ai_probability;
+    gaugeArc.style.strokeDashoffset = ARC_LEN;
+    requestAnimationFrame(() => {
+      gaugeArc.style.transition = "stroke-dashoffset 1.2s cubic-bezier(.22,1,.36,1)";
+      gaugeArc.style.strokeDashoffset = ARC_LEN * (1 - score / 100);
+    });
+    const start = performance.now(), dur = 1200;
+    (function tick(now){
+      const p = Math.min(1, (now - start) / dur);
+      const eased = 1 - Math.pow(1 - p, 3);
+      gaugeNum.textContent = Math.round(score * eased) + "%";
+      if (p < 1) requestAnimationFrame(tick);
+    })(start);
+
+    // verdict
+    verdictBadge.className = "verdict-badge " + data.tone;
+    verdictBadge.textContent = data.verdict;
+    verdictText.textContent =
+      data.tone === "danger" ? "Some heuristic signals are consistent with synthetic or edited content. This is not proof; review the original and complaint evidence." :
+      data.tone === "warning" ? "The signals are inconclusive. Partial AI edits, compression, or removed metadata may be missed; review the source and context." :
+      "No strong AI-related markers were found. That does not prove authenticity; small AI edits can be missed.";
+
+    // signals
+    signalGrid.innerHTML = "";
+    data.signals.forEach((s, i) => {
+      const card = document.createElement("div");
+      card.className = "signal";
+      card.innerHTML =
+        '<div class="signal-head"><h4>' + s.name + '</h4>' +
+        '<span class="signal-score" style="color:' + scoreColor(s.score) + '">' + s.score + '</span></div>' +
+        '<div class="blurb">' + s.blurb + ' · weight ' + Math.round(s.weight * 100) + '%</div>' +
+        '<div class="bar"><div class="bar-fill" style="background:' + scoreColor(s.score) + '"></div></div>' +
+        '<ul>' + s.findings.map(f => "<li>" + escapeHtml(f) + "</li>").join("") + "</ul>";
+      signalGrid.appendChild(card);
+      setTimeout(() => { card.querySelector(".bar-fill").style.width = s.score + "%"; }, 120 * (i + 1));
+    });
+
+    // file table
+    const f = data.file;
+    const rows = [
+      ["File name", f.name],
+      ["Format", f.format],
+      ["Dimensions", f.width + " × " + f.height + " px"],
+      ["Color mode", f.mode],
+      ["File size", fmtSize(f.size_bytes)],
+      ["Heuristic indicator score", score + " / 100 (not calibrated)"],
+      ["Verdict", data.verdict],
+      ["Decision use", "Human review only"],
+    ];
+    metaTable.querySelector("tbody").innerHTML =
+      rows.map(r => "<tr><td>" + r[0] + "</td><td>" + escapeHtml(String(r[1])) + "</td></tr>").join("");
+
+    disclaimer.textContent = "⚠ " + data.disclaimer;
+  }
+
+  function escapeHtml(s){
+    return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  }
+
+  /* ---------- report download ---------- */
+  $("#downloadBtn").addEventListener("click", () => {
+    if (!currentResult) return;
+    const blob = new Blob([JSON.stringify(currentResult, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "karma-report-" + Date.now() + ".json";
+    a.click();
+    URL.revokeObjectURL(a.href);
+    showToast("Report downloaded");
+  });
+
+  $("#resetBtn").addEventListener("click", () => {
+    currentFile = null; fileInput.value = "";
+    previewWrap.classList.remove("active");
+    dropzone.style.display = "flex";
+    analyzeBtn.disabled = true;
+    resetResults();
+    dropzone.scrollIntoView({ behavior: "smooth", block: "center" });
+  });
+
+  /* ---------- history (localStorage) ---------- */
+  const HKEY = "karma_history";
+  function loadHistory(){
+    try {
+      const stored = JSON.parse(localStorage.getItem(HKEY)) || [];
+      if (!Array.isArray(stored)) return [];
+      // Drop any older thumbnails/file names so browser history never retains image pixels or PII.
+      const clean = stored.map(x => ({ name: "Image", score: Number(x.score) || 0, verdict: String(x.verdict || ""), tone: String(x.tone || "warning"), ts: Number(x.ts) || Date.now() })).slice(0, 8);
+      localStorage.setItem(HKEY, JSON.stringify(clean));
+      return clean;
+    } catch(e){ return []; }
+  }
+
+  function saveHistory(data){
+    const list = loadHistory();
+    const entry = {
+      name: "Image", score: data.screening_score ?? data.ai_probability, verdict: data.verdict,
+      tone: data.tone, ts: Date.now()
+    };
+    list.unshift(entry);
+    localStorage.setItem(HKEY, JSON.stringify(list.slice(0, 8)));
+    renderHistory();
+  }
+
+  function renderHistory(){
+    const list = loadHistory();
+    if (!list.length){ historyBox.classList.remove("active"); return; }
+    historyBox.classList.add("active");
+    historyList.innerHTML = "";
+    list.forEach(item => {
+      const div = document.createElement("div");
+      div.className = "history-item";
+      div.innerHTML =
+        '<div class="h-info"><div class="h-name">' + escapeHtml(item.name) + '</div>' +
+        '<div class="h-date">' + new Date(item.ts).toLocaleString() + '</div></div>' +
+        '<span class="h-score" style="color:' + scoreColor(item.score) + '">' + item.score + '%</span>' +
+        '<span class="h-verdict ' + item.tone + '" style="color:' + scoreColor(item.score) + ';border-color:currentColor">' + escapeHtml(item.verdict) + '</span>';
+      historyList.appendChild(div);
+    });
+  }
+
+  $("#clearHistoryBtn").addEventListener("click", () => {
+    localStorage.removeItem(HKEY);
+    renderHistory();
+    showToast("History cleared");
+  });
+  renderHistory();
+
+  /* ---------- Compare reference and submitted image (in memory) ---------- */
+  let compareUrls = [];
+  function clearCompareUrls(){ compareUrls.forEach(url => URL.revokeObjectURL(url)); compareUrls = []; }
+  $("#compareForm").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const reference = $("#compareReference").files[0];
+    const candidate = $("#compareCandidate").files[0];
+    const error = $("#compareError");
+    const button = $("#compareBtn");
+    error.classList.remove("active");
+    if (!reference || !candidate){ error.textContent = "Choose both a reference and a submitted image."; error.classList.add("active"); return; }
+    if (reference.size > MAX_BYTES || candidate.size > MAX_BYTES){ error.textContent = "Each image must be 20 MB or smaller."; error.classList.add("active"); return; }
+    button.disabled = true; button.textContent = "Comparing…";
+    try {
+      const form = new FormData();
+      form.append("reference_file", reference);
+      form.append("candidate_file", candidate);
+      const response = await fetch("/api/compare", { method: "POST", body: form });
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.detail || "Could not compare these images.");
+      const c = payload.comparison;
+      clearCompareUrls();
+      $("#compareRefPreview").src = URL.createObjectURL(reference); compareUrls.push($("#compareRefPreview").src);
+      $("#compareCandidatePreview").src = URL.createObjectURL(candidate); compareUrls.push($("#compareCandidatePreview").src);
+      const diffPreview = $("#compareDiffPreview");
+      const diffCaption = $("#compareDiffCaption");
+      if (payload.difference_map_png_base64){
+        diffPreview.src = "data:image/png;base64," + payload.difference_map_png_base64;
+        diffCaption.textContent = "Difference map — red indicates visual change, not AI authorship";
+      } else {
+        diffPreview.removeAttribute("src");
+        diffCaption.textContent = "No difference map: images could not be reliably aligned";
+      }
+      const summary = $("#compareSummary");
+      if (!c.comparable){
+        summary.innerHTML = "<strong>Pixel localization not reliable.</strong> " + escapeHtml(c.reason || "The images could not be aligned.") + " <span>" + escapeHtml(c.explanation || "") + "</span>";
+      } else {
+        const bbox = c.hotspot_bbox_relative ? c.hotspot_bbox_relative.map(v => (v * 100).toFixed(1) + "%").join(", ") : "none";
+        summary.innerHTML = "<strong>Visible differences found — comparison only, not an AI verdict.</strong> " +
+          "Same dimensions: " + (c.dimensions_match ? "yes" : "no; resized for comparison") + ". " +
+          "Mean pixel difference: " + escapeHtml(c.mean_absolute_pixel_difference) + "/255. " +
+          "Pixels above tolerance: " + escapeHtml(c.pixels_over_12_difference_pct) + "% (12), " + escapeHtml(c.pixels_over_24_difference_pct) + "% (24). " +
+          "High-difference tile area: " + escapeHtml(c.hotspot_area_pct) + "%; approximate bounding box (x1,y1,x2,y2): " + escapeHtml(bbox) + ". " +
+          "<br><span>" + escapeHtml(c.explanation || "") + "</span>";
+      }
+      $("#compareResult").classList.add("active");
+    } catch (err){
+      error.textContent = err.message; error.classList.add("active");
+    } finally { button.disabled = false; button.textContent = "Compare images (in memory)"; }
+  });
+
+  /* ---------- FAQ accordion ---------- */
+  document.querySelectorAll(".faq-q").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const item = btn.parentElement;
+      const answer = item.querySelector(".faq-a");
+      const open = item.classList.toggle("open");
+      answer.style.maxHeight = open ? answer.scrollHeight + "px" : "0";
+    });
+  });
+})();
+</script>
+</body>
+</html>
